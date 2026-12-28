@@ -42,7 +42,7 @@ Ardından tarayıcıda `http://127.0.0.1:8765/` adresini açın.
 `data/telemetry_data.js` dosyası, ana eğitim deposundaki doğrulama ve telemetri aktarıcısından üretilir. Bu depo kökünde `data/` klasörü bulunduğu sürece aşağıdaki komut hem ana depodaki `web/data/telemetry_data.js` dosyasını hem de bu depodaki `data/telemetry_data.js` kopyasını otomatik olarak günceller:
 
 ```bash
-cd /Users/fumea/projects/fumea-omni-moe-v0.1
+cd fumea-omni-moe-v0.1
 python3 scripts/export_web_telemetry.py --pull-drive
 ```
 
