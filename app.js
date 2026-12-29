@@ -144,10 +144,10 @@
       id: 'v02_instruct',
       name: 'Fumea-Omni-MoE-v0.2-Instruct',
       params: '746.25M (160.61M 1-pass)',
-      status: 'TRAINING · STAGE C LIVE',
-      stage: 'Stage C 11K steps · G_stack 8L x 16E',
+      status: 'STAGE D+F MEASURED · EXPERIMENTAL',
+      stage: 'Stage C 11K + Stage D 3K (4096) + Stage F Arena',
       route: '#/telemetry',
-      summary: 'Ağırlık koruyucu G_stack büyütme, Show-o maskeli difüzyon ve Mimi Q0=2.0x ile 2.18B+ kümülatif tokenda aktif eğitimde.',
+      summary: 'G_stack 8L x 16E, Show-o maskeli difüzyon ve Mimi Q0=2.0x tamamlandı; Qwen3-0.6B Arenası ölçüldü (çıktılar erken deneysel aşamada, v0.3 sıçraması planlandı).',
     },
     {
       id: 'v03_next',
@@ -548,6 +548,7 @@ Content-Type: application/json
 
       const stageA = computed(() => data.stage_a || {});
       const stageB = computed(() => data.stage_b || { series: [], ablation: {} });
+      const stageD = computed(() => data.stage_d || { series: [], checkpoints_saved: [], current_step: 0, target_steps: 3000 });
       const stageC = computed(() => data.stage_c || {
         series: [], buckets: [], checkpoints_saved: [], checkpoints_meta: [], modality_records: {},
         current_step: 0, target_steps: 11000, progress_pct: 0, min_loss: 0, mean_tps: 0, peak_vram_gb: 0,
@@ -1708,6 +1709,7 @@ Content-Type: application/json
       const qwenArenaMeta = computed(() => {
         const a = data.benchmarks_and_samples?.qwen3_06b_arena || {};
         return {
+          statusBadge: a.status_badge || a.status || 'PENDING_STAGE_F',
           statusLabel: a.status_label_tr || 'PENDING_STAGE_F — Stage C/D/E Sonrası Değerlendirilecek (Sıfır Uydurma Skor)',
           baseline: a.baseline_model || 'Qwen/Qwen3-0.6B',
           baselineRev: a.baseline_revision || 'c1899de289a0',
@@ -2020,6 +2022,7 @@ Content-Type: application/json
         const ct = brutalistChartTheme();
         const win = Number(smoothWindow.value);
         const sC = stageC.value.series || [];
+        const sD = stageD.value.series || [];
         const sB = stageB.value.series || [];
         const commonGrid = { color: ct.grid, lineWidth: 1 };
         const commonTick = { color: ct.tick, font: ct.tickFont };
@@ -2082,11 +2085,16 @@ Content-Type: application/json
               },
             });
           } else {
-            const series = chartStage.value === 'stage_b' ? sB : sC;
+            const series = chartStage.value === 'stage_b' ? sB : chartStage.value === 'stage_d' ? sD : sC;
             const labels = series.map((r) => r.step);
             const rawLoss = series.map((r) => r.loss);
             const smLoss = movingAverage(rawLoss, win);
-            const ckptSet = chartStage.value === 'stage_c' ? savedCheckpointsSet.value : new Set([5000]);
+            const ckptSet =
+              chartStage.value === 'stage_c'
+                ? savedCheckpointsSet.value
+                : chartStage.value === 'stage_d'
+                ? new Set(stageD.value.checkpoints_saved || [500, 1000, 1500, 2000, 2500, 3000])
+                : new Set([5000]);
             const ckptPoints = series.map((r, i) => (ckptSet.has(r.step) ? smLoss[i] : null));
             const datasets = [
               {
@@ -2140,7 +2148,7 @@ Content-Type: application/json
           }
         }
 
-        const activeSeries = chartStage.value === 'stage_b' ? sB : sC;
+        const activeSeries = chartStage.value === 'stage_b' ? sB : chartStage.value === 'stage_d' ? sD : sC;
         const labels = activeSeries.map((r) => r.step);
 
         // 2. 6-Modality Loss Curves (Brutalist Monochrome + Surgical #E8FF47 + Dash Hierarchy)
@@ -2584,6 +2592,7 @@ Content-Type: application/json
         stageA,
         stageB,
         stageC,
+        stageD,
         metaLicense,
         lastSyncUtc,
         vocabSlices,

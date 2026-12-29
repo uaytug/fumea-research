@@ -83,7 +83,7 @@
             @click.prevent="navigate('telemetry')"
           >
             <span class="status-square" aria-hidden="true"></span>
-            <span>STAGE C {{ fmtInt(stageC.current_step) }}/{{ fmtInt(stageC.target_steps) }} · {{ stageC.nan_count ?? 0 }} NAN</span>
+            <span>V0.2 STAGE C {{ fmtInt(stageC.current_step) }} · D {{ fmtInt(stageD.current_step || 3000) }} · F MEASURED</span>
           </a>
 
           <button class="btn-invert" type="button" @click="toggleTheme" :aria-label="theme === 'dark' ? 'Switch to light monochrome' : 'Switch to dark brutalist'">
@@ -128,7 +128,7 @@
         <section class="hero-masthead">
           <div class="page-header-top">
             <span class="kicker kicker-accent">01 / 07 · INDEPENDENT AI RESEARCH LABORATORY</span>
-            <span class="tag tag-accent">STAGE C ACTIVE · {{ fmtInt(stageC.current_step) }} / {{ fmtInt(stageC.target_steps) }} STEPS</span>
+            <span class="tag tag-accent">V0.2 STAGE C (11K) + D (3K) + F ARENA MEASURED</span>
           </div>
 
           <div class="hero-split">
@@ -1840,7 +1840,8 @@
           <!-- Chart Controls Toolbar -->
           <div class="hairline-panel" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
             <div class="btn-row">
-              <button type="button" class="btn btn-sm btn-muted" :class="{ 'btn-accent-active': chartStage === 'stage_c' }" @click="chartStage = 'stage_c'">STAGE C LIVE (V0.2)</button>
+              <button type="button" class="btn btn-sm btn-muted" :class="{ 'btn-accent-active': chartStage === 'stage_d' }" @click="chartStage = 'stage_d'">STAGE D SFT (3K)</button>
+              <button type="button" class="btn btn-sm btn-muted" :class="{ 'btn-accent-active': chartStage === 'stage_c' }" @click="chartStage = 'stage_c'">STAGE C PRETRAIN (11K)</button>
               <button type="button" class="btn btn-sm btn-muted" :class="{ 'btn-active': chartStage === 'stage_b' }" @click="chartStage = 'stage_b'">STAGE B BASE (V0.1)</button>
               <button type="button" class="btn btn-sm btn-muted" :class="{ 'btn-active': chartStage === 'compare' }" @click="chartStage = 'compare'">OVERLAY COMPARE</button>
             </div>
@@ -2059,14 +2060,14 @@
           </div>
         </section>
 
-        <!-- Stage F Qwen/Qwen3-0.6B Arena (Strictly PENDING_STAGE_F) -->
+        <!-- Stage F Qwen/Qwen3-0.6B Arena (Zero Fabricated Scores) -->
         <section class="section-block">
           <div class="section-head">
             <div>
               <span class="kicker kicker-accent">STAGE F BENCHMARK ARENA · ZERO FABRICATED SCORES</span>
               <h2 class="section-title">{{ qwenArenaMeta.candidate }} vs {{ qwenArenaMeta.baseline }}</h2>
             </div>
-            <span class="tag tag-brass">PENDING_STAGE_F</span>
+            <span class="tag tag-accent">{{ qwenArenaMeta.statusBadge }}</span>
           </div>
 
           <div class="hairline-panel">
